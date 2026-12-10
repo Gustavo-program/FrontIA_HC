@@ -2,11 +2,48 @@
   .filter-card {
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+
+    .filters-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+
+      .date-field {
+        width: 175px;
+      }
+
+      .estado-field {
+        width: 190px;
+      }
+
+      .search-field {
+        flex: 1 1 220px;
+      }
+
+      .filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
   }
 
   .table-card {
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+
+    .fecha-hora-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .fecha-dia {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+      }
+    }
 
     .hora-cell {
       display: flex;
@@ -29,6 +66,12 @@
       font-size: 12px;
       font-weight: 600;
       color: #334155;
+    }
+
+    .text-muted-action {
+      font-size: 12px;
+      color: #64748b;
+      font-style: italic;
     }
   }
 }

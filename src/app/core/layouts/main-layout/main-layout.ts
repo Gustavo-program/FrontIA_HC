@@ -59,7 +59,7 @@ export class MainLayout {
     { label: 'Pacientes', icon: 'person_search', route: '/admision/pacientes', roles: ['ADMIN', 'ADMISION'] },
     { label: 'Citas Médicas', icon: 'event', route: '/admision/citas', roles: ['ADMIN', 'ADMISION'] },
     { label: 'Horarios y Turnos', icon: 'schedule', route: '/horarios', roles: ['ADMIN', 'RRHH'] },
-    { label: 'Citas Pendientes Pago', icon: 'payments', route: '/administracion/citas-pendientes', roles: ['ADMIN'] },
+    { label: 'Citas Pendientes Pago', icon: 'payments', route: '/administracion/citas-pendientes', roles: ['ADMIN', 'ADMISION'] },
     { label: 'Gestión Usuarios', icon: 'manage_accounts', route: '/administracion/usuarios', roles: ['ADMIN'] },
     { label: 'Gestión Doctores', icon: 'badge', route: '/administracion/doctores', roles: ['ADMIN'] },
     { label: 'Gestión Personal', icon: 'groups', route: '/administracion/personal', roles: ['ADMIN'] },

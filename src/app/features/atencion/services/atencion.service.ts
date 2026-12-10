@@ -9,8 +9,16 @@ import { Receta } from '../../../shared/models/receta.model';
 export class AtencionService {
   private readonly api = inject(ApiService);
 
-  getAgenda(fecha?: string): Observable<Cita[]> {
-    return this.api.get<Cita[]>('/atenciones/agenda', { fecha });
+  getAgenda(params?: { fechaDesde?: string; fechaHasta?: string; estado?: string }): Observable<Cita[]> {
+    return this.api.get<Cita[]>('/atenciones/agenda', {
+      fechaDesde: params?.fechaDesde,
+      fechaHasta: params?.fechaHasta,
+      estado: params?.estado
+    });
+  }
+
+  getAtencionPorCita(citaId: string): Observable<Atencion | null> {
+    return this.api.get<Atencion | null>(`/atenciones/cita/${citaId}`);
   }
 
   guardarAtencion(atencion: Partial<Atencion>): Observable<Atencion> {

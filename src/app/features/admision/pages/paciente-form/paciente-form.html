@@ -88,13 +88,18 @@
 
           <div class="form-grid">
             <mat-form-field appearance="outline">
-              <mat-label>Nombres del Responsable</mat-label>
-              <input matInput formControlName="nombres">
+              <mat-label>Nombres del Apoderado / Responsable</mat-label>
+              <input matInput formControlName="nombres" placeholder="Ej. Rosa María">
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Apellido Paterno</mat-label>
-              <input matInput formControlName="apellidoPaterno">
+              <mat-label>Apellido Paterno del Apoderado</mat-label>
+              <input matInput formControlName="apellidoPaterno" placeholder="Ej. Mamani">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Apellido Materno del Apoderado</mat-label>
+              <input matInput formControlName="apellidoMaterno" placeholder="Ej. Quispe">
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -140,9 +145,9 @@
         <div class="step-form">
           <div class="summary-box">
             <h3>Resumen de Admisión</h3>
-            <p><strong>Paciente:</strong> {{ formPersonales.get('nombres')?.value }} {{ formPersonales.get('apellidoPaterno')?.value }}</p>
+            <p><strong>Paciente:</strong> {{ formPersonales.get('nombres')?.value }} {{ formPersonales.get('apellidoPaterno')?.value }} {{ formPersonales.get('apellidoMaterno')?.value }}</p>
             <p><strong>Documento:</strong> {{ formDocumento.get('numeroDocumento')?.value }}</p>
-            <p><strong>Familiar Responsable:</strong> {{ formResponsable.get('nombres')?.value }} ({{ formResponsable.get('parentesco')?.value }})</p>
+            <p><strong>Apoderado / Responsable:</strong> {{ formResponsable.get('nombres')?.value }} {{ formResponsable.get('apellidoPaterno')?.value }} {{ formResponsable.get('apellidoMaterno')?.value }} ({{ formResponsable.get('parentesco')?.value }})</p>
             <p><strong>Contacto de Envío:</strong> {{ formResponsable.get('telefonoWhatsapp')?.value }} | {{ formResponsable.get('correo')?.value }}</p>
             <div class="hc-preview">
               <mat-icon color="primary">assignment</mat-icon>

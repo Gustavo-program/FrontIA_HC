@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -8,6 +8,10 @@ import { MatChipsModule } from '@angular/material/chips';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { PacienteSearch } from '../../../../shared/components/paciente-search/paciente-search';
 import { Paciente } from '../../../../shared/models/paciente.model';
+import { PacienteService } from '../../../../shared/services/paciente.service';
+import { AuthStore } from '../../../../core/auth/auth.store';
+import { NombreCompletoPipe } from '../../../../shared/pipes/nombre-completo.pipe';
+import { EdadPipe } from '../../../../shared/pipes/edad.pipe';
 
 @Component({
   selector: 'app-consulta-historia',
@@ -19,7 +23,9 @@ import { Paciente } from '../../../../shared/models/paciente.model';
     MatButtonModule,
     MatChipsModule,
     PageHeader,
-    PacienteSearch
+    PacienteSearch,
+    NombreCompletoPipe,
+    EdadPipe
   ],
   template: `
     <div class="consulta-page">
@@ -34,69 +40,37 @@ import { Paciente } from '../../../../shared/models/paciente.model';
 
           <div class="mt-4 pt-3" style="border-top: 1px solid #e2e8f0;">
             <span style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 12px;">
-              Expedientes Clínicos Recientes:
+              {{ esSoloDoctor() ? 'Mis Pacientes Citados (Historias Clínicas):' : 'Expedientes Clínicos Recientes (Base de Datos):' }}
             </span>
 
             <div class="d-flex flex-column gap-2">
-              <button
-                mat-stroked-button
-                class="recent-btn"
-                style="text-align: left; height: auto; padding: 12px 16px; border-radius: 8px; justify-content: flex-start;"
-                (click)="abrirPorNumero('2024031')">
-                <mat-icon color="accent" class="mr-2">verified</mat-icon>
-                <div class="d-flex flex-column" style="line-height: 1.3;">
-                  <strong>ALARCÓN CASTILLO VALERIA SOFÍA (HC: 2024031)</strong>
-                  <span style="font-size: 12px; color: #64748b;">DNI: 78451290 | Edad: 5 años | CIRUGÍA PEDIÁTRICA (Apendicectomía - Digitalizado OK 96%)</span>
-                </div>
-              </button>
-
-              <button
-                mat-stroked-button
-                class="recent-btn"
-                style="text-align: left; height: auto; padding: 12px 16px; border-radius: 8px; justify-content: flex-start;"
-                (click)="abrirPorNumero('2025098')">
-                <mat-icon color="warn" class="mr-2">pending_actions</mat-icon>
-                <div class="d-flex flex-column" style="line-height: 1.3;">
-                  <strong>BENÍTEZ HUAMÁN MATÍAS NICOLÁS (HC: 2025098)</strong>
-                  <span style="font-size: 12px; color: #64748b;">DNI: 82390145 | Edad: 3 años | EMERGENCIA PEDIÁTRICA (Crisis Convulsiva Febril - Req. Validación 74%)</span>
-                </div>
-              </button>
-
-              <button
-                mat-stroked-button
-                class="recent-btn"
-                style="text-align: left; height: auto; padding: 12px 16px; border-radius: 8px; justify-content: flex-start;"
-                (click)="abrirPorNumero('2023017')">
-                <mat-icon color="warn" class="mr-2">pending_actions</mat-icon>
-                <div class="d-flex flex-column" style="line-height: 1.3;">
-                  <strong>ROJAS PAREDES CAMILA ESPERANZA (HC: 2023017)</strong>
-                  <span style="font-size: 12px; color: #64748b;">DNI: 75128934 | Edad: 7 años | NEUMOLOGÍA PEDIÁTRICA (Asma Bronquial - Req. Validación 68%)</span>
-                </div>
-              </button>
-
-              <button
-                mat-stroked-button
-                class="recent-btn"
-                style="text-align: left; height: auto; padding: 12px 16px; border-radius: 8px; justify-content: flex-start;"
-                (click)="abrirPorNumero('2026009')">
-                <mat-icon color="primary" class="mr-2">picture_as_pdf</mat-icon>
-                <div class="d-flex flex-column" style="line-height: 1.3;">
-                  <strong>NEIRA CARHUAPOMA JHUNIOR ADAEL (HC: 2026009)</strong>
-                  <span style="font-size: 12px; color: #64748b;">DNI: 90247117 | Edad: 9 años | CARDIOLOGÍA (Teleinterconsulta con PDF Escaneado Original)</span>
-                </div>
-              </button>
-
-              <button
-                mat-stroked-button
-                class="recent-btn"
-                style="text-align: left; height: auto; padding: 12px 16px; border-radius: 8px; justify-content: flex-start;"
-                (click)="abrirPorNumero('2020891')">
-                <mat-icon color="primary" class="mr-2">folder_shared</mat-icon>
-                <div class="d-flex flex-column" style="line-height: 1.3;">
-                  <strong>QUISPE MAMANI MATEO SEBASTIÁN (HC: 2020891)</strong>
-                  <span style="font-size: 12px; color: #64748b;">DNI: 76891234 | Edad: 6 años | PEDIATRÍA GENERAL (Historia Clínica Electrónica Nativa)</span>
-                </div>
-              </button>
+              @for (p of pacientesRecientes(); track p.pacienteId) {
+                @if (p.numeroHistoria) {
+                  <button
+                    mat-stroked-button
+                    class="recent-btn"
+                    style="text-align: left; height: auto; padding: 12px 16px; border-radius: 8px; justify-content: flex-start;"
+                    (click)="abrir(p)">
+                    <mat-icon color="primary" class="mr-2">folder_shared</mat-icon>
+                    <div class="d-flex flex-column" style="line-height: 1.3;">
+                      <strong>{{ p | nombreCompleto }} (HC: {{ p.numeroHistoria }})</strong>
+                      <span style="font-size: 12px; color: #64748b;">
+                        @if (p.documentoPrincipal?.numeroDocumento) {
+                          Doc: {{ p.documentoPrincipal?.numeroDocumento }}
+                        }
+                        @if (p.fechaNacimiento) {
+                          | Edad: {{ p.fechaNacimiento | edad }}
+                        }
+                        | Estado: {{ p.estadoRegistro }}
+                      </span>
+                    </div>
+                  </button>
+                }
+              } @empty {
+                <p style="font-size: 13px; color: #64748b; margin: 8px 0;">
+                  {{ esSoloDoctor() ? 'No tiene pacientes con cita asignada actualmente.' : 'No hay historias clínicas registradas en la base de datos.' }}
+                </p>
+              }
             </div>
           </div>
         </mat-card>
@@ -104,16 +78,26 @@ import { Paciente } from '../../../../shared/models/paciente.model';
     </div>
   `
 })
-export class ConsultaHistoria {
+export class ConsultaHistoria implements OnInit {
   private readonly router = inject(Router);
+  private readonly pacienteService = inject(PacienteService);
+  private readonly store = inject(AuthStore);
+
+  readonly pacientesRecientes = signal<Paciente[]>([]);
+
+  esSoloDoctor(): boolean {
+    return this.store.esDoctor() && !this.store.esAdmin();
+  }
+
+  ngOnInit(): void {
+    this.pacienteService.getPacientes(0, 20).subscribe({
+      next: page => this.pacientesRecientes.set(page.content || [])
+    });
+  }
 
   abrir(p: Paciente): void {
     if (p.numeroHistoria) {
       this.router.navigate(['/historias', p.numeroHistoria]);
     }
-  }
-
-  abrirPorNumero(numeroHistoria: string): void {
-    this.router.navigate(['/historias', numeroHistoria]);
   }
 }

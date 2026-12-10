@@ -80,7 +80,7 @@ export const routes: Routes = [
       },
       {
         path: 'administracion',
-        canActivate: [roleGuard('ADMIN')],
+        canActivate: [roleGuard('ADMIN', 'ADMISION')],
         loadChildren: () => import('./features/administracion/administracion.routes').then(m => m.ADMINISTRACION_ROUTES)
       },
       {

@@ -58,9 +58,9 @@ export class NuevaCitaDialog implements OnInit {
   }
 
   cargarCupos(): void {
-    const medId = this.store.medicoId() || 'med-01';
+    const medId = this.store.medicoId();
     const fecha = this.form.get('fecha')?.value || '';
-    if (fecha) {
+    if (medId && fecha) {
       this.medicoService.getCupos(medId, fecha).subscribe({
         next: list => {
           this.cupos.set(list || []);
@@ -100,9 +100,7 @@ export class NuevaCitaDialog implements OnInit {
     const payload = {
       pacienteId: this.pacienteSeleccionado()!.pacienteId,
       paciente: this.pacienteSeleccionado()!,
-      medicoId: this.store.medicoId() || 'med-01',
-      horarioId: 'hor-01',
-      especialidadId: 'esp-01',
+      medicoId: this.store.medicoId() || '',
       fechaHoraInicio: `${fecha}T${cupo.horaInicio}:00`,
       fechaHoraFin: `${fecha}T${cupo.horaFin}:00`,
       motivo: this.form.get('motivo')?.value || '',
@@ -113,7 +111,7 @@ export class NuevaCitaDialog implements OnInit {
     this.citaService.crearCita(payload).subscribe({
       next: () => {
         this.guardando.set(false);
-        this.notification.success('Cita registrada en estado PENDIENTE. Pasará a Aprobada cuando el Administrador confirme el pago (RN-03).');
+        this.notification.success('Cita registrada en estado PENDIENTE. Pasará a Aprobada cuando Admisión o Administración valide el pago (RN-03).');
         this.dialogRef.close(true);
       },
       error: () => this.guardando.set(false)

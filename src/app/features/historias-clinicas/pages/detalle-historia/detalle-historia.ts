@@ -53,6 +53,12 @@ export class DetalleHistoria implements OnInit {
     return null;
   });
 
+  getPorcentaje(doc: DocumentoClinico): number | null {
+    const val = doc.confiabilidadPromedio;
+    if (val === null || val === undefined) return null;
+    return val <= 1 ? Math.round(val * 100) : Math.round(val);
+  }
+
   ngOnInit(): void {
     const num = this.route.snapshot.paramMap.get('numeroHistoria');
     if (num) {

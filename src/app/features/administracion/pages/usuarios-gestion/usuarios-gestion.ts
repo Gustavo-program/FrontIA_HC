@@ -101,7 +101,7 @@ export class UsuariosGestion implements OnInit {
       activo: true
     });
     this.form.get('nombreUsuario')?.enable();
-    this.form.get('password')?.setValidators([Validators.required, Validators.minLength(8)]);
+    this.form.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
     this.form.get('password')?.updateValueAndValidity();
     this.ocultarPassword.set(true);
     this.formularioAbierto.set(true);
@@ -125,7 +125,7 @@ export class UsuariosGestion implements OnInit {
     // En edición, no se cambia el username y la contraseña es opcional
     this.form.get('nombreUsuario')?.disable();
     this.form.get('password')?.clearValidators();
-    this.form.get('password')?.setValidators([Validators.minLength(8)]);
+    this.form.get('password')?.setValidators([Validators.minLength(6)]);
     this.form.get('password')?.updateValueAndValidity();
     this.ocultarPassword.set(true);
     this.formularioAbierto.set(true);
@@ -152,14 +152,19 @@ export class UsuariosGestion implements OnInit {
         debeCambiarClave: !!rawVal.debeCambiarClave,
         activo: !!rawVal.activo
       };
-      if (rawVal.password) {
-        payload.password = rawVal.password;
+      const nuevaClave = (rawVal.password || '').trim();
+      if (nuevaClave) {
+        payload.password = nuevaClave;
       }
 
       this.usuarioService.actualizarUsuario(this.usuarioSeleccionado()!.usuarioId, payload).subscribe({
         next: () => {
           this.guardando.set(false);
-          this.notification.success(`Usuario "${rawVal.nombreUsuario}" actualizado con éxito.`);
+          this.notification.success(
+            nuevaClave
+              ? `Usuario "${rawVal.nombreUsuario}" y su contraseña actualizados con éxito.`
+              : `Usuario "${rawVal.nombreUsuario}" actualizado con éxito.`
+          );
           this.cerrarFormulario();
           this.cargarUsuarios();
         },

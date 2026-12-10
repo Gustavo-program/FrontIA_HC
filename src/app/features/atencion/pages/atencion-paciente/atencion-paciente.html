@@ -1,25 +1,60 @@
 <div class="atencion-paciente-page">
   <!-- Encabezado con Datos del Paciente -->
   <app-page-header
-    [title]="'Atención: ' + (paciente() | nombreCompleto)"
+    [title]="(modoSoloLectura() ? 'Consulta Realizada: ' : 'Atención: ') + (paciente() | nombreCompleto)"
     [subtitle]="'HC: ' + (paciente()?.numeroHistoria || 'S/N') + ' | Edad: ' + (paciente()?.fechaNacimiento | edad) + ' | Documento: ' + (paciente()?.documentoPrincipal?.numeroDocumento || 'S/D')">
     <div actions class="d-flex gap-2">
-      <button mat-stroked-button color="accent" (click)="nuevaCita()">
-        <mat-icon>add_alarm</mat-icon> Citar de Nuevo
+      <button mat-stroked-button (click)="volverAgenda()">
+        <mat-icon>arrow_back</mat-icon> Volver a Agenda
       </button>
-      <button mat-stroked-button (click)="guardarBorrador()" [disabled]="guardando()">
-        <mat-icon>save</mat-icon> Guardar Borrador
-      </button>
-      <button mat-raised-button color="primary" (click)="finalizarAtencion()" [disabled]="guardando()">
-        <mat-icon>check_circle</mat-icon> Finalizar Atención
-      </button>
+      @if (paciente()?.numeroHistoria) {
+        <a mat-stroked-button color="primary" [routerLink]="['/historias', paciente()?.numeroHistoria]">
+          <mat-icon>folder_shared</mat-icon> Ver HC
+        </a>
+      }
+      @if (!modoSoloLectura()) {
+        <button mat-stroked-button color="accent" (click)="nuevaCita()">
+          <mat-icon>add_alarm</mat-icon> Citar de Nuevo
+        </button>
+        <button mat-stroked-button (click)="guardarBorrador()" [disabled]="guardando()">
+          <mat-icon>save</mat-icon> Guardar Borrador
+        </button>
+        <button mat-raised-button color="primary" (click)="finalizarAtencion()" [disabled]="guardando()">
+          <mat-icon>check_circle</mat-icon> Finalizar Atención
+        </button>
+      }
     </div>
   </app-page-header>
+
+  @if (citaNoAprobada()) {
+    <div class="warning-banner">
+      <mat-icon>gpp_maybe</mat-icon>
+      <span>
+        <strong>Cita no aprobada (Estado: {{ cita()?.estado }}).</strong>
+        El paciente no puede ser atendido hasta que el personal de Admisión o Administración valide el pago y cambie la cita a estado APROBADA.
+      </span>
+    </div>
+  } @else if (modoSoloLectura()) {
+    <div class="readonly-banner">
+      <mat-icon>verified</mat-icon>
+      <span>
+        <strong>Consulta atendida y finalizada (Solo Lectura).</strong>
+        @if (atencionActual()?.fechaAtencion) {
+          Registrada el {{ atencionActual()!.fechaAtencion | date:'dd/MM/yyyy HH:mm' }}
+          @if (atencionActual()?.medicoNombre) {
+            por {{ atencionActual()!.medicoNombre }}.
+          }
+        } @else {
+          Esta cita se encuentra en estado ATENDIDA y se muestra únicamente para visualización.
+        }
+      </span>
+    </div>
+  }
 
   <!-- Pestañas de Trabajo Clínico -->
   <mat-tab-group animationDuration="200ms" class="atencion-tabs">
     <!-- PESTAÑA 1: ATENCIÓN ACTUAL -->
-    <mat-tab label="Atención Actual">
+    <mat-tab [label]="modoSoloLectura() ? 'Detalle de Consulta' : 'Atención Actual'">
       <div class="tab-content">
         <form [formGroup]="formConsulta" class="consulta-form">
           <mat-card class="form-section-card">
@@ -51,11 +86,16 @@
           <mat-card class="form-section-card mt-3">
             <mat-card-header class="d-flex justify-between align-center">
               <mat-card-title>2. Diagnósticos (CIE-10)</mat-card-title>
-              <button type="button" mat-stroked-button color="primary" (click)="agregarDiagnostico(false)">
-                <mat-icon>add</mat-icon> Agregar Diagnóstico Secundario
-              </button>
+              @if (!modoSoloLectura()) {
+                <button type="button" mat-stroked-button color="primary" (click)="agregarDiagnostico(false)">
+                  <mat-icon>add</mat-icon> Agregar Diagnóstico Secundario
+                </button>
+              }
             </mat-card-header>
             <mat-card-content class="mt-2">
+              @if (diagnosticosArray.length === 0 && modoSoloLectura()) {
+                <p class="empty-readonly">No se registraron diagnósticos CIE-10 en esta consulta.</p>
+              }
               <div formArrayName="diagnosticos" class="d-flex flex-column gap-3">
                 @for (diag of diagnosticosArray.controls; track $index; let i = $index) {
                   <div [formGroupName]="i" class="diag-row">
@@ -67,7 +107,7 @@
                              placeholder="Escriba código o nombre (Ej: Faringitis, Asma, J00...)">
                       <mat-autocomplete #autoCie="matAutocomplete" (optionSelected)="seleccionarCie10($event, i)">
                         @for (op of cie10Opciones(); track op.cie10Id) {
-                          <mat-option [value]="op">
+                          <mat-option [value]="op.codigo + ' - ' + op.descripcion">
                             <strong>{{ op.codigo }}</strong> - {{ op.descripcion }}
                           </mat-option>
                         }
@@ -79,7 +119,7 @@
                       <mat-radio-button value="SECUNDARIO">Secundario</mat-radio-button>
                     </mat-radio-group>
 
-                    @if (diagnosticosArray.length > 1) {
+                    @if (!modoSoloLectura() && diagnosticosArray.length > 1) {
                       <button type="button" mat-icon-button color="warn" (click)="eliminarDiagnostico(i)" title="Eliminar">
                         <mat-icon>delete</mat-icon>
                       </button>
@@ -113,11 +153,16 @@
           <mat-card class="form-section-card">
             <mat-card-header class="d-flex justify-between align-center">
               <mat-card-title>Medicamentos Prescritos</mat-card-title>
-              <button type="button" mat-stroked-button color="primary" (click)="agregarMedicamento()">
-                <mat-icon>add</mat-icon> Agregar Medicamento
-              </button>
+              @if (!modoSoloLectura()) {
+                <button type="button" mat-stroked-button color="primary" (click)="agregarMedicamento()">
+                  <mat-icon>add</mat-icon> Agregar Medicamento
+                </button>
+              }
             </mat-card-header>
             <mat-card-content class="mt-2">
+              @if (medicamentosArray.length === 0 && modoSoloLectura()) {
+                <p class="empty-readonly">No se prescribieron medicamentos en esta consulta.</p>
+              }
               <div formArrayName="medicamentos" class="d-flex flex-column gap-3">
                 @for (med of medicamentosArray.controls; track $index; let i = $index) {
                   <div [formGroupName]="i" class="med-grid">
@@ -151,9 +196,11 @@
                       <input matInput type="number" formControlName="cantidad">
                     </mat-form-field>
 
-                    <button type="button" mat-icon-button color="warn" (click)="eliminarMedicamento(i)">
-                      <mat-icon>delete</mat-icon>
-                    </button>
+                    @if (!modoSoloLectura()) {
+                      <button type="button" mat-icon-button color="warn" (click)="eliminarMedicamento(i)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    }
                   </div>
                 }
               </div>
@@ -243,7 +290,7 @@
             <mat-card-title>Documento Físico Digitalizado</mat-card-title>
           </mat-card-header>
           <mat-card-content class="mt-2">
-            <app-pdf-viewer height="650px"></app-pdf-viewer>
+            <app-pdf-viewer [url]="pdfUrl()" height="650px"></app-pdf-viewer>
           </mat-card-content>
         </mat-card>
       </div>

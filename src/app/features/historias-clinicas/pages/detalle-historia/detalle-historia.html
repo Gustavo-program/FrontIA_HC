@@ -135,7 +135,7 @@
     <!-- TAB 3: Expediente Digitalizado (PDF) -->
     <mat-tab label="Expediente Digitalizado (PDF)">
       <div class="p-3">
-        @if (documentos().length > 0 && pdfUrl()) {
+        @if (documentos().length > 0) {
           <!-- Listado de documentos digitalizados asociados -->
           <div class="docs-header mb-3">
             <h4 class="mb-2">Documentos Digitalizados Vinculados a la HC:</h4>
@@ -145,19 +145,28 @@
                   <mat-icon>picture_as_pdf</mat-icon>
                   <div>
                     <strong>{{ doc.nombreArchivoOriginal }}</strong>
-                    <span class="doc-meta">{{ doc.recibidoEn | date:'dd/MM/yyyy HH:mm' }} | {{ doc.numeroPaginas || 2 }} pág. | Confiabilidad: {{ doc.confiabilidadPromedio || 94 }}%</span>
+                    <span class="doc-meta">
+                      {{ doc.recibidoEn | date:'dd/MM/yyyy HH:mm' }}
+                      @if (doc.numeroPaginas) { | {{ doc.numeroPaginas }} pág. }
+                      @if (getPorcentaje(doc) !== null) { | Confiabilidad: {{ getPorcentaje(doc) }}% }
+                    </span>
                   </div>
+                  <a mat-stroked-button color="primary" [routerLink]="['/validacion/documento', doc.documentoClinicoId]" title="Editar campos de la HC escaneada">
+                    <mat-icon>edit</mat-icon> Editar HC
+                  </a>
                 </div>
               }
             </div>
           </div>
 
-          <!-- Visor del PDF tal cual (archivo original escaneado) -->
-          <mat-card class="pdf-card">
-            <mat-card-content class="p-0">
-              <app-pdf-viewer [url]="pdfUrl()!" height="760px"></app-pdf-viewer>
-            </mat-card-content>
-          </mat-card>
+          @if (pdfUrl()) {
+            <!-- Visor del PDF tal cual (archivo original escaneado) -->
+            <mat-card class="pdf-card">
+              <mat-card-content class="p-0">
+                <app-pdf-viewer [url]="pdfUrl()!" height="760px"></app-pdf-viewer>
+              </mat-card-content>
+            </mat-card>
+          }
         } @else {
           <mat-card class="empty-card text-center py-5">
             <mat-card-content class="d-flex flex-column align-center justify-center p-4">

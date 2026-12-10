@@ -1,5 +1,5 @@
-export type EstadoProcesamiento = 'PENDIENTE' | 'EN_COLA' | 'EN_PROCESO' | 'PROCESADO' | 'REQUIERE_REVISION' | 'ERROR' | 'CANCELADO';
-export type EstadoRevision = 'PENDIENTE' | 'ASIGNADA' | 'APROBADA' | 'RECHAZADA' | 'DEVUELTA';
+export type EstadoProcesamiento = 'PENDIENTE' | 'EN_COLA' | 'EN_PROCESO' | 'PROCESADO' | 'REQUIERE_REVISION' | 'ERROR' | 'CANCELADO' | 'COMPLETED' | 'PROCESSING' | 'FAILED';
+export type EstadoRevision = 'PENDIENTE' | 'ASIGNADA' | 'APROBADA' | 'RECHAZADA' | 'DEVUELTA' | 'VALIDADO' | 'REGISTRADO_AUTOMATICO' | 'EN_REVISION' | 'RECHAZADO';
 
 export interface CampoExtraido {
   campoExtraidoId?: string;
@@ -15,6 +15,8 @@ export interface CampoExtraido {
 
 export interface DocumentoClinico {
   documentoClinicoId: string;
+  documentoId?: string;
+  documentoDigitalizacionId?: string;
   historiaClinicaId?: string;
   numeroHistoria?: string;
   pacienteNombres?: string;
@@ -28,14 +30,17 @@ export interface DocumentoClinico {
   recibidoEn: string;
   estadoProcesamiento: EstadoProcesamiento;
   estadoValidacion: string;
+  estadoOcr?: string;
+  estadoIa?: string;
   confiabilidadPromedio?: number; // 0 - 100
   enlaceHC?: string;
   revisionId?: string;
+  requiereValidacion?: boolean;
   urlPdf?: string;
 }
 
 export interface RevisionDocumental {
-  revisionId: string;
+  revisionId?: string | null;
   documentoClinicoId: string;
   documento?: DocumentoClinico;
   trabajoId?: string;
@@ -44,7 +49,8 @@ export interface RevisionDocumental {
   motivo: string;
   estado: EstadoRevision;
   observaciones?: string;
-  confiabilidadPromedio: number;
+  confiabilidadPromedio?: number | null;
+  requiereValidacion?: boolean;
   campos: CampoExtraido[];
   creadaEn: string;
   asignadaEn?: string;

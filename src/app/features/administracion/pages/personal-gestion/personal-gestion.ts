@@ -48,6 +48,7 @@ export class PersonalGestion implements OnInit {
   readonly modoEdicion = signal<boolean>(false);
   readonly formularioAbierto = signal<boolean>(false);
   readonly personalSeleccionadoId = signal<string | null>(null);
+  readonly ocultarPassword = signal<boolean>(true);
 
   readonly columns = ['codigo', 'nombre', 'documento', 'tipo', 'correo', 'estado', 'acciones'];
 
@@ -59,7 +60,9 @@ export class PersonalGestion implements OnInit {
     tipoPersonalNombre: ['Digitalizador de Archivo', Validators.required],
     numeroDocumento: ['', [Validators.required, Validators.minLength(8)]],
     correoInstitucional: ['', [Validators.required, Validators.email]],
-    telefono: ['']
+    telefono: [''],
+    nombreUsuario: [''],
+    password: ['', [Validators.minLength(6)]]
   });
 
   ngOnInit(): void {
@@ -75,16 +78,22 @@ export class PersonalGestion implements OnInit {
   abrirNuevo(): void {
     this.modoEdicion.set(false);
     this.personalSeleccionadoId.set(null);
+    this.ocultarPassword.set(true);
     this.form.reset({
       codigoInstitucional: 'PER-' + Math.floor(1000 + Math.random() * 9000),
-      tipoPersonalNombre: 'Digitalizador de Archivo'
+      tipoPersonalNombre: 'Digitalizador de Archivo',
+      nombreUsuario: '',
+      password: ''
     });
+    this.form.get('nombreUsuario')?.enable();
     this.formularioAbierto.set(true);
   }
 
   abrirEditar(p: PersonalSalud): void {
     this.modoEdicion.set(true);
     this.personalSeleccionadoId.set(p.personalId);
+    this.ocultarPassword.set(true);
+    const username = p.nombreUsuario || '';
     this.form.patchValue({
       codigoInstitucional: p.codigoInstitucional,
       nombres: p.nombres,
@@ -93,8 +102,15 @@ export class PersonalGestion implements OnInit {
       tipoPersonalNombre: p.tipoPersonalNombre,
       numeroDocumento: p.numeroDocumento,
       correoInstitucional: p.correoInstitucional,
-      telefono: p.telefono
+      telefono: p.telefono,
+      nombreUsuario: username,
+      password: ''
     });
+    if (username) {
+      this.form.get('nombreUsuario')?.disable();
+    } else {
+      this.form.get('nombreUsuario')?.enable();
+    }
     this.formularioAbierto.set(true);
   }
 
@@ -110,19 +126,29 @@ export class PersonalGestion implements OnInit {
 
     this.guardando.set(true);
     const val = this.form.getRawValue();
+    const nuevaClave = (val.password || '').trim();
+    const payload: Record<string, unknown> = {
+      ...val,
+      password: nuevaClave || undefined,
+      nombreUsuario: (val.nombreUsuario || '').trim() || undefined
+    };
 
     if (this.modoEdicion() && this.personalSeleccionadoId()) {
-      this.medicoService.actualizarPersonal(this.personalSeleccionadoId()!, val).subscribe({
+      this.medicoService.actualizarPersonal(this.personalSeleccionadoId()!, payload).subscribe({
         next: () => {
           this.guardando.set(false);
-          this.notification.success('Personal institucional actualizado correctamente.');
+          this.notification.success(
+            nuevaClave
+              ? 'Personal y contraseña actualizados correctamente.'
+              : 'Personal institucional actualizado correctamente.'
+          );
           this.cerrarFormulario();
           this.cargarPersonal();
         },
         error: () => this.guardando.set(false)
       });
     } else {
-      this.medicoService.crearPersonal(val).subscribe({
+      this.medicoService.crearPersonal(payload).subscribe({
         next: () => {
           this.guardando.set(false);
           this.notification.success('Nuevo miembro de personal registrado.');

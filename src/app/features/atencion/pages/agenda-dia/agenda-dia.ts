@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
@@ -35,6 +36,7 @@ import { NuevaCitaDialog } from '../../components/nueva-cita-dialog/nueva-cita-d
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatTabsModule,
     MatDatepickerModule,
     PageHeader,
@@ -54,9 +56,20 @@ export class AgendaDia implements OnInit {
 
   readonly citas = signal<Cita[]>([]);
   readonly pacientes = signal<Paciente[]>([]);
-  readonly fechaSeleccionada = signal<any>(new Date());
+  readonly fechaDesde = signal<Date | null>(null);
+  readonly fechaHasta = signal<Date | null>(null);
+  readonly estadoFiltro = signal<string>('');
   readonly busqueda = signal<string>('');
   readonly busquedaPacientes = signal<string>('');
+
+  readonly estadosCita = [
+    { valor: '', etiqueta: 'Todos los estados' },
+    { valor: 'APROBADA', etiqueta: 'Aprobada' },
+    { valor: 'ATENDIDA', etiqueta: 'Atendida' },
+    { valor: 'PENDIENTE', etiqueta: 'Pendiente' },
+    { valor: 'CANCELADA', etiqueta: 'Cancelada' },
+    { valor: 'NO_ASISTIO', etiqueta: 'No asistió' }
+  ];
 
   readonly displayedColumns = ['hora', 'paciente', 'historia', 'edad', 'motivo', 'estado', 'acciones'];
   readonly pacColumns = ['historia', 'nombres', 'documento', 'edad', 'acciones'];
@@ -66,10 +79,11 @@ export class AgendaDia implements OnInit {
     const all = this.citas();
     if (!term) return all;
     return all.filter(c => {
-      const nom = ((c.paciente?.nombres || '') + ' ' + (c.paciente?.apellidoPaterno || '')).toLowerCase();
+      const nom = ((c.paciente?.nombres || '') + ' ' + (c.paciente?.apellidoPaterno || '') + ' ' + (c.paciente?.apellidoMaterno || '')).toLowerCase();
       const hc = (c.paciente?.numeroHistoria || '').toLowerCase();
-      const dni = (c.paciente?.documentoPrincipal?.numeroDocumento || '');
-      return nom.includes(term) || hc.includes(term) || dni.includes(term);
+      const dni = (c.paciente?.documentoPrincipal?.numeroDocumento || '').toLowerCase();
+      const motivo = (c.motivo || '').toLowerCase();
+      return nom.includes(term) || hc.includes(term) || dni.includes(term) || motivo.includes(term);
     });
   });
 
@@ -90,31 +104,82 @@ export class AgendaDia implements OnInit {
     this.cargarPacientes();
   }
 
-  formatDate(val: any): string {
+  formatDate(val: Date | string | null | undefined): string {
     if (!val) return '';
-    if (typeof val === 'string') return val.slice(0, 10);
+    if (typeof val === 'string') {
+      return val.trim().slice(0, 10);
+    }
     const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return '';
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
   }
 
+  onFechaDesdeChange(val: Date | null): void {
+    this.fechaDesde.set(val);
+    this.cargarAgenda();
+  }
+
+  onFechaHastaChange(val: Date | null): void {
+    this.fechaHasta.set(val);
+    this.cargarAgenda();
+  }
+
+  onEstadoChange(val: string): void {
+    this.estadoFiltro.set(val || '');
+    this.cargarAgenda();
+  }
+
+  filtrarHoy(): void {
+    const hoy = new Date();
+    this.fechaDesde.set(hoy);
+    this.fechaHasta.set(hoy);
+    this.cargarAgenda();
+  }
+
+  limpiarFiltros(): void {
+    this.fechaDesde.set(null);
+    this.fechaHasta.set(null);
+    this.estadoFiltro.set('');
+    this.busqueda.set('');
+    this.cargarAgenda();
+  }
+
   cargarAgenda(): void {
-    const fechaStr = this.formatDate(this.fechaSeleccionada());
-    this.atencionService.getAgenda(fechaStr).subscribe({
+    const desdeStr = this.formatDate(this.fechaDesde());
+    const hastaStr = this.formatDate(this.fechaHasta());
+    const estado = this.estadoFiltro();
+    this.atencionService.getAgenda({
+      fechaDesde: desdeStr || undefined,
+      fechaHasta: hastaStr || undefined,
+      estado: estado || undefined
+    }).subscribe({
       next: lista => this.citas.set(lista || [])
     });
   }
 
   cargarPacientes(): void {
-    this.pacienteService.getPacientes(0, 50).subscribe({
+    this.pacienteService.getPacientes(0, 100).subscribe({
       next: page => this.pacientes.set(page.content || [])
     });
   }
 
+  esAtendida(cita: Cita): boolean {
+    return (cita.estado || '').toUpperCase() === 'ATENDIDA';
+  }
+
+  puedeAtender(cita: Cita): boolean {
+    return (cita.estado || '').toUpperCase() === 'APROBADA';
+  }
+
   atender(cita: Cita): void {
     this.router.navigate(['/atencion', cita.citaId]);
+  }
+
+  verConsulta(cita: Cita): void {
+    this.router.navigate(['/atencion', cita.citaId], { queryParams: { modo: 'ver' } });
   }
 
   atenderPacienteDirecto(p: Paciente): void {

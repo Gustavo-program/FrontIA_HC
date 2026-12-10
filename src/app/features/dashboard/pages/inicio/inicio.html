@@ -15,7 +15,7 @@
         <mat-card-content>
           <div class="stat-icon bg-blue"><mat-icon>people</mat-icon></div>
           <div class="stat-info">
-            <span class="stat-value">1,420</span>
+            <span class="stat-value">{{ resumen().totalPacientes | number }}</span>
             <span class="stat-label">Pacientes Registrados</span>
           </div>
         </mat-card-content>
@@ -25,7 +25,7 @@
         <mat-card-content>
           <div class="stat-icon bg-green"><mat-icon>event_available</mat-icon></div>
           <div class="stat-info">
-            <span class="stat-value">28</span>
+            <span class="stat-value">{{ resumen().citasHoy }}</span>
             <span class="stat-label">Citas Programadas Hoy</span>
           </div>
         </mat-card-content>
@@ -35,7 +35,7 @@
         <mat-card-content>
           <div class="stat-icon bg-amber"><mat-icon>pending_actions</mat-icon></div>
           <div class="stat-info">
-            <span class="stat-value">1</span>
+            <span class="stat-value">{{ resumen().citasPendientesPago }}</span>
             <span class="stat-label">Citas Pendientes de Pago</span>
           </div>
         </mat-card-content>
@@ -45,8 +45,8 @@
         <mat-card-content>
           <div class="stat-icon bg-purple"><mat-icon>document_scanner</mat-icon></div>
           <div class="stat-info">
-            <span class="stat-value">1</span>
-            <span class="stat-label">HC por Validar (IA < 85%)</span>
+            <span class="stat-value">{{ resumen().hcPorValidar }}</span>
+            <span class="stat-label">HC por Validar (IA &lt; 85%)</span>
           </div>
         </mat-card-content>
       </mat-card>

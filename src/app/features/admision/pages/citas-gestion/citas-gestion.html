@@ -104,19 +104,30 @@
                 <span class="badge-count" style="font-size: 12px; color: #64748b;">
                   Mostrando <strong>{{ citasFiltradas().length }}</strong> de {{ citas().length }} citas
                 </span>
-                <button mat-button color="warn" (click)="limpiarFiltros()" title="Restablecer filtros">
+                <button mat-stroked-button color="primary" type="button" (click)="filtrarHoy()" title="Filtrar solo las citas de hoy">
+                  <mat-icon>today</mat-icon> Hoy
+                </button>
+                <button mat-button color="warn" type="button" (click)="limpiarFiltros()" title="Restablecer filtros">
                   <mat-icon>clear_all</mat-icon> Limpiar Filtros
                 </button>
               </div>
             </div>
 
-            <div class="row-4" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
-              <!-- Filtro por Fecha -->
+            <div class="row-4" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px;">
+              <!-- Filtro Fecha Desde -->
               <mat-form-field appearance="outline">
-                <mat-label>Filtrar por Fecha</mat-label>
-                <input matInput [matDatepicker]="pickerFiltroFecha" [ngModel]="filtroFecha()" (ngModelChange)="filtroFecha.set($event)" placeholder="DD/MM/AAAA">
-                <mat-datepicker-toggle matIconSuffix [for]="pickerFiltroFecha"></mat-datepicker-toggle>
-                <mat-datepicker #pickerFiltroFecha></mat-datepicker>
+                <mat-label>Fecha Desde</mat-label>
+                <input matInput [matDatepicker]="pickerFiltroDesde" [ngModel]="filtroFechaDesde()" (ngModelChange)="filtroFechaDesde.set($event)" placeholder="DD/MM/AAAA">
+                <mat-datepicker-toggle matIconSuffix [for]="pickerFiltroDesde"></mat-datepicker-toggle>
+                <mat-datepicker #pickerFiltroDesde></mat-datepicker>
+              </mat-form-field>
+
+              <!-- Filtro Fecha Hasta -->
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha Hasta</mat-label>
+                <input matInput [matDatepicker]="pickerFiltroHasta" [ngModel]="filtroFechaHasta()" (ngModelChange)="filtroFechaHasta.set($event)" [min]="filtroFechaDesde()" placeholder="DD/MM/AAAA">
+                <mat-datepicker-toggle matIconSuffix [for]="pickerFiltroHasta"></mat-datepicker-toggle>
+                <mat-datepicker #pickerFiltroHasta></mat-datepicker>
               </mat-form-field>
 
               <!-- Filtro por Especialidad -->

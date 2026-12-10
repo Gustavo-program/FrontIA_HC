@@ -1,14 +1,27 @@
 <div class="detalle-page">
   <app-page-header
-    [title]="'Validación de Historia Clínica: ' + (revision()?.documento?.nombreArchivoOriginal || '')"
-    subtitle="Contraste el documento escaneado original frente a los campos extraídos automáticamente por IA">
-    <div actions>
-      <button mat-button (click)="devolver()" color="warn" [disabled]="guardando()">
-        <mat-icon>undo</mat-icon> Devolver / Rechazar
+    [title]="(esPendienteValidacion() ? 'Validación de Historia Clínica: ' : 'Edición de Historia Clínica Escaneada: ') + (revision()?.documento?.nombreArchivoOriginal || '')"
+    subtitle="Contraste el documento escaneado original frente a los campos estandarizados de la Historia Clínica">
+    <div actions class="header-actions">
+      <button mat-stroked-button (click)="volver()" [disabled]="guardando()">
+        <mat-icon>arrow_back</mat-icon> Volver
       </button>
-      <button mat-raised-button color="primary" (click)="autorizar()" [disabled]="guardando()">
-        <mat-icon>check_circle</mat-icon> Autorizar Documento
+
+      @if (revision()?.documento?.numeroHistoria) {
+        <a mat-stroked-button color="primary" [routerLink]="['/historias', revision()?.documento?.numeroHistoria]">
+          <mat-icon>visibility</mat-icon> Ver HC
+        </a>
+      }
+
+      <button mat-raised-button color="accent" (click)="guardarCambios()" [disabled]="guardando()">
+        <mat-icon>save</mat-icon> Guardar Cambios
       </button>
+
+      @if (!estaAprobado()) {
+        <button mat-raised-button color="primary" (click)="autorizar()" [disabled]="guardando()">
+          <mat-icon>check_circle</mat-icon> Aprobar Documento
+        </button>
+      }
     </div>
   </app-page-header>
 
@@ -23,44 +36,149 @@
       <app-pdf-viewer [url]="pdfUrl()" height="720px"></app-pdf-viewer>
     </div>
 
-    <!-- Panel Derecho: Campos Extraídos por IA y Edición -->
+    <!-- Panel Derecho: Campos Fijos Estandarizados -->
     <div class="panel-form">
       <div class="panel-header">
         <mat-icon>fact_check</mat-icon>
-        <h3>Campos Extraídos por IA (Confiabilidad: {{ revision()?.confiabilidadPromedio }}%)</h3>
+        <h3>
+          Datos de la Historia Clínica
+          @if (porcentajeConfiabilidad() !== null) {
+            (Confiabilidad IA: {{ porcentajeConfiabilidad() }}%)
+          }
+        </h3>
+        @if (revision()?.estado) {
+          <app-status-chip [status]="revision()!.estado" style="margin-left: auto;"></app-status-chip>
+        }
       </div>
 
-      <div class="alert-info-box">
-        <mat-icon>info</mat-icon>
-        <span>Revise cada campo. Si algún dato no se puede leer en el documento físico, use el botón <strong>«Ilegible»</strong> que colocará «-» (Regla RN-08).</span>
-      </div>
+      @if (esPendienteValidacion()) {
+        <div class="alert-info-box">
+          <mat-icon>info</mat-icon>
+          <span>Esta HC requiere validación manual. Revise y complete los campos fijos; la <strong>Edad</strong> se calcula desde la fecha de nacimiento (<code>dd/mm/AAAA</code>) y el <strong>Diagnóstico CIE-10</strong> se completa automáticamente desde el catálogo oficial MINSA.</span>
+        </div>
+      } @else {
+        <div class="alert-edit-box">
+          <mat-icon>edit_note</mat-icon>
+          <span>Modo edición habilitado (confiabilidad {{ porcentajeConfiabilidad() ?? '-' }}%). Modifique los campos necesarios y presione <strong>«Guardar Cambios»</strong> o <strong>«Aprobar Documento»</strong>.</span>
+        </div>
+      }
 
       <div class="fields-list">
         @for (campo of campos(); track campo.nombreCampo) {
-          <div class="field-item" [class.field-warning]="campo.confianza < 0.85">
+          <div
+            class="field-item"
+            [class.field-warning]="esBajaConfianzaCampo(campo)"
+            [class.field-readonly]="esCampoSoloLectura(campo)">
             <div class="field-header">
               <span class="field-label">{{ campo.etiqueta || campo.nombreCampo }}</span>
               <div class="field-badges">
-                <app-confidence-badge [confidence]="campo.confianza"></app-confidence-badge>
-                <button type="button" mat-stroked-button color="warn" class="btn-ilegit" (click)="marcarIlegible(campo)">
-                  Ilegible (-)
-                </button>
+                @if (esCampoSoloLectura(campo)) {
+                  <span class="auto-badge">Automático</span>
+                } @else {
+                  @if (campo.confianza !== null && campo.confianza !== undefined && campo.confianza > 0) {
+                    <app-confidence-badge [confidence]="campo.confianza"></app-confidence-badge>
+                  }
+                  @if (campo.nombreCampo !== 'tipoDocumento') {
+                    <button type="button" mat-stroked-button color="warn" class="btn-ilegit" (click)="marcarIlegible(campo)">
+                      Ilegible (-)
+                    </button>
+                  }
+                }
               </div>
             </div>
 
-            @if (esCampoExtenso(campo)) {
+            <!-- 1. Tipo de Documento: Combo Box (DNI, CE, CNV) -->
+            @if (campo.nombreCampo === 'tipoDocumento') {
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-select [(ngModel)]="campo.valorCorregido">
+                  @for (td of tiposDocumento; track td.codigo) {
+                    <mat-option [value]="td.codigo">{{ td.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+            <!-- 2. Fecha de Nacimiento (dd/mm/AAAA) -->
+            } @else if (campo.nombreCampo === 'fechaNacimiento') {
+              <mat-form-field appearance="outline" class="w-100">
+                <input
+                  matInput
+                  [ngModel]="campo.valorCorregido"
+                  (ngModelChange)="onFechaNacimientoChange($event)"
+                  placeholder="dd/mm/AAAA (Ej. 06/04/2018)"
+                  maxlength="10">
+                <mat-icon matSuffix>calendar_today</mat-icon>
+                @if (esFechaInvalida()) {
+                  <mat-hint class="hint-error">Use el formato exacto dd/mm/AAAA (ej. 15/08/2019)</mat-hint>
+                } @else {
+                  <mat-hint>Formato día/mes/año (dd/mm/AAAA) — calcula la edad automáticamente</mat-hint>
+                }
+              </mat-form-field>
+
+            <!-- 3. Edad (Solo Lectura, calculada automáticamente) -->
+            } @else if (campo.nombreCampo === 'edad') {
+              <mat-form-field appearance="outline" class="w-100">
+                <input
+                  matInput
+                  [value]="campo.valorCorregido || 'Se calcula automáticamente desde la fecha de nacimiento'"
+                  readonly
+                  disabled>
+                <mat-icon matSuffix>lock</mat-icon>
+              </mat-form-field>
+
+            <!-- 4. Código CIE-10 con Autocompletado oficial MINSA -->
+            } @else if (campo.nombreCampo === 'codigoCie10') {
+              <mat-form-field appearance="outline" class="w-100">
+                <input
+                  matInput
+                  [ngModel]="campo.valorCorregido"
+                  (ngModelChange)="onCodigoCie10Input($event)"
+                  (blur)="onCodigoCie10Blur()"
+                  [matAutocomplete]="autoCie"
+                  placeholder="Escriba código (Ej. J00, J02.9, Q22.5) o busque por enfermedad...">
+                <mat-icon matSuffix>search</mat-icon>
+                <mat-autocomplete #autoCie="matAutocomplete" (optionSelected)="onCie10Selected($event)">
+                  @for (opt of cie10Opciones(); track opt.cie10Id) {
+                    <mat-option [value]="opt.codigo">
+                      <strong>{{ opt.codigo }}</strong> — {{ opt.descripcion }}
+                    </mat-option>
+                  }
+                </mat-autocomplete>
+                @if (cie10NoEncontrado()) {
+                  <mat-hint class="hint-error">Código no encontrado en el catálogo oficial CIE-10 (MINSA).</mat-hint>
+                } @else {
+                  <mat-hint>Catálogo oficial CIE-10 (MINSA / OPS) — seleccione o escriba el código</mat-hint>
+                }
+              </mat-form-field>
+
+            <!-- 5. Diagnóstico CIE-10 (Solo Lectura, automático desde MINSA) -->
+            } @else if (campo.nombreCampo === 'diagnosticoCie10') {
+              <mat-form-field appearance="outline" class="w-100">
+                <textarea
+                  matInput
+                  [value]="campo.valorCorregido || 'Se completa automáticamente al ingresar el Código CIE-10'"
+                  rows="2"
+                  readonly
+                  disabled>
+                </textarea>
+                <mat-icon matSuffix>verified</mat-icon>
+              </mat-form-field>
+
+            <!-- 6. Campos extensos (Motivo de Consulta, Hallazgos, Plan y Recomendaciones) -->
+            } @else if (esCampoExtenso(campo)) {
               <mat-form-field appearance="outline" class="w-100">
                 <textarea
                   matInput
                   [(ngModel)]="campo.valorCorregido"
-                  [placeholder]="campo.valorExtraido"
-                  rows="4"
+                  placeholder="Ingrese detalle..."
+                  rows="3"
                   class="custom-textarea">
                 </textarea>
               </mat-form-field>
+
+            <!-- 7. Campos de texto estándar (Número Documento, Número HC, Nombres, Apellidos) -->
             } @else {
               <mat-form-field appearance="outline" class="w-100">
-                <input matInput [(ngModel)]="campo.valorCorregido" [placeholder]="campo.valorExtraido">
+                <input matInput [(ngModel)]="campo.valorCorregido" placeholder="Ingrese valor...">
               </mat-form-field>
             }
           </div>

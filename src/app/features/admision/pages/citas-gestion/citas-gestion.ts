@@ -75,7 +75,8 @@ export class CitasGestion implements OnInit {
   readonly citaEnEdicionId = signal<string | null>(null);
 
   // Filtros para la pestaña de Listado
-  readonly filtroFecha = signal<Date | null>(null);
+  readonly filtroFechaDesde = signal<Date | null>(null);
+  readonly filtroFechaHasta = signal<Date | null>(null);
   readonly filtroEspecialidad = signal<string>('');
   readonly filtroTexto = signal<string>('');
   readonly filtroEstado = signal<string>('');
@@ -91,18 +92,27 @@ export class CitasGestion implements OnInit {
 
   readonly citasFiltradas = computed(() => {
     const list = this.citas();
-    const fFecha = this.filtroFecha();
+    const fDesde = this.filtroFechaDesde();
+    const fHasta = this.filtroFechaHasta();
     const fEsp = this.filtroEspecialidad();
     const fText = this.filtroTexto().toLowerCase().trim();
     const fEst = this.filtroEstado();
 
-    const fechaFiltroStr = fFecha ? this.formatDate(fFecha) : '';
+    let desdeStr = fDesde ? this.formatDate(fDesde) : '';
+    let hastaStr = fHasta ? this.formatDate(fHasta) : '';
+    if (desdeStr && hastaStr && desdeStr > hastaStr) {
+      const tmp = desdeStr;
+      desdeStr = hastaStr;
+      hastaStr = tmp;
+    }
 
     return list.filter(c => {
-      // 1. Filtro Fecha
-      if (fechaFiltroStr) {
+      // 1. Filtro Rango de Fechas (inclusivo)
+      if (desdeStr || hastaStr) {
         const cFecha = c.fechaHoraInicio ? this.formatDate(c.fechaHoraInicio) : '';
-        if (cFecha !== fechaFiltroStr) return false;
+        if (!cFecha) return false;
+        if (desdeStr && cFecha < desdeStr) return false;
+        if (hastaStr && cFecha > hastaStr) return false;
       }
       // 2. Filtro Especialidad
       if (fEsp) {
@@ -207,7 +217,7 @@ export class CitasGestion implements OnInit {
   }
 
   cargarCitas(): void {
-    this.citaService.getCitas().subscribe({
+    this.citaService.getCitas(0, 200).subscribe({
       next: page => this.citas.set(page.content || [])
     });
   }
@@ -460,8 +470,15 @@ export class CitasGestion implements OnInit {
     }
   }
 
+  filtrarHoy(): void {
+    const hoy = new Date();
+    this.filtroFechaDesde.set(hoy);
+    this.filtroFechaHasta.set(hoy);
+  }
+
   limpiarFiltros(): void {
-    this.filtroFecha.set(null);
+    this.filtroFechaDesde.set(null);
+    this.filtroFechaHasta.set(null);
     this.filtroEspecialidad.set('');
     this.filtroTexto.set('');
     this.filtroEstado.set('');

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -32,24 +32,28 @@ export class ReportesDashboard implements OnInit {
   private readonly api = inject(ApiService);
   private readonly notification = inject(NotificationService);
 
-  readonly stats = signal<any>({
-    totalAtenciones: 142,
-    totalPacientes: 98,
-    atencionesPorMes: [
-      { mes: 'Junio', cantidad: 18 },
-      { mes: 'Julio', cantidad: 22 },
-      { mes: 'Agosto', cantidad: 27 },
-      { mes: 'Septiembre', cantidad: 24 },
-      { mes: 'Octubre', cantidad: 31 },
-      { mes: 'Noviembre', cantidad: 20 }
-    ],
-    topDiagnosticos: [
-      { codigo: 'J00', descripcion: 'Rinofaringitis aguda [resfriado]', cantidad: 38 },
-      { codigo: 'J02.9', descripcion: 'Faringitis aguda no especificada', cantidad: 29 },
-      { codigo: 'J20.9', descripcion: 'Bronquitis aguda', cantidad: 21 },
-      { codigo: 'A09', descripcion: 'Gastroenteritis aguda no especificada', cantidad: 18 },
-      { codigo: 'J45.9', descripcion: 'Asma no especificada', cantidad: 15 }
-    ]
+  readonly stats = signal<{
+    totalAtenciones: number;
+    totalPacientes: number;
+    crecimientoPorcentaje: number;
+    atencionesPorMes: { mes: string; cantidad: number }[];
+    topDiagnosticos: { codigo: string; descripcion: string; cantidad: number }[];
+  }>({
+    totalAtenciones: 0,
+    totalPacientes: 0,
+    crecimientoPorcentaje: 0,
+    atencionesPorMes: [],
+    topDiagnosticos: []
+  });
+
+  readonly maxAtencionesMes = computed(() => {
+    const vals = this.stats().atencionesPorMes.map(m => m.cantidad);
+    return Math.max(1, ...vals);
+  });
+
+  readonly maxDiagnosticos = computed(() => {
+    const vals = this.stats().topDiagnosticos.map(d => d.cantidad);
+    return Math.max(1, ...vals);
   });
 
   readonly displayedColumns = ['posicion', 'codigo', 'descripcion', 'cantidad', 'barra'];
@@ -60,7 +64,13 @@ export class ReportesDashboard implements OnInit {
 
   cargarDatos(): void {
     this.api.get<any>('/reportes/atenciones').subscribe({
-      next: res => this.stats.set(res)
+      next: res => this.stats.set({
+        totalAtenciones: res?.totalAtenciones ?? 0,
+        totalPacientes: res?.totalPacientes ?? 0,
+        crecimientoPorcentaje: res?.crecimientoPorcentaje ?? 0,
+        atencionesPorMes: res?.atencionesPorMes ?? [],
+        topDiagnosticos: res?.topDiagnosticos ?? []
+      })
     });
   }
 

@@ -38,8 +38,8 @@
       <mat-card-content>
         <div class="kpi-icon bg-amber"><mat-icon>trending_up</mat-icon></div>
         <div>
-          <span class="kpi-val">+14%</span>
-          <span class="kpi-sub">Crecimiento Respecto al Mes Anterior</span>
+          <span class="kpi-val">{{ stats().crecimientoPorcentaje >= 0 ? '+' : '' }}{{ stats().crecimientoPorcentaje }}%</span>
+          <span class="kpi-sub">Variación Respecto al Mes Anterior</span>
         </div>
       </mat-card-content>
     </mat-card>
@@ -55,7 +55,7 @@
         @for (item of stats().atencionesPorMes; track item.mes) {
           <div class="bar-col">
             <span class="bar-val">{{ item.cantidad }}</span>
-            <div class="bar" [style.height.%]="(item.cantidad / 35) * 100"></div>
+            <div class="bar" [style.height.%]="(item.cantidad / maxAtencionesMes()) * 100"></div>
             <span class="bar-label">{{ item.mes }}</span>
           </div>
         }
@@ -100,7 +100,7 @@
           <th mat-header-cell *matHeaderCellDef>Proporción</th>
           <td mat-cell *matCellDef="let row">
             <div class="prop-bar-container">
-              <div class="prop-bar" [style.width.%]="(row.cantidad / 40) * 100"></div>
+              <div class="prop-bar" [style.width.%]="(row.cantidad / maxDiagnosticos()) * 100"></div>
             </div>
           </td>
         </ng-container>

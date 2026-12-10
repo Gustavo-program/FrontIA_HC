@@ -74,7 +74,7 @@
           <!-- Contraseña -->
           <mat-form-field appearance="outline">
             <mat-label>{{ modoEdicion() ? 'Nueva Contraseña (Dejar vacío para mantener)' : 'Contraseña Inicial' }}</mat-label>
-            <input matInput [type]="ocultarPassword() ? 'password' : 'text'" formControlName="password" placeholder="Mínimo 8 caracteres">
+            <input matInput [type]="ocultarPassword() ? 'password' : 'text'" formControlName="password" placeholder="Mínimo 6 caracteres">
             <mat-icon matPrefix class="mr-2">lock</mat-icon>
             <button mat-icon-button matSuffix type="button" (click)="toggleOcultarPassword()">
               <mat-icon>{{ ocultarPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
@@ -83,7 +83,7 @@
               <mat-error>La contraseña inicial es requerida</mat-error>
             }
             @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-              <mat-error>La contraseña debe tener mínimo 8 caracteres</mat-error>
+              <mat-error>La contraseña debe tener mínimo 6 caracteres</mat-error>
             }
           </mat-form-field>
 

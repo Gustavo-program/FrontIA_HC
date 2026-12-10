@@ -13,6 +13,7 @@ export interface PersonalSalud {
   numeroDocumento: string;
   correoInstitucional?: string;
   telefono?: string;
+  nombreUsuario?: string;
   estado: 'ACTIVO' | 'INACTIVO' | 'LICENCIA' | 'CESADO';
 }
 
@@ -20,6 +21,7 @@ export interface Medico {
   medicoId: string;
   personalId: string;
   personal: PersonalSalud;
+  nombreUsuario?: string;
   numeroCmp: string;
   numeroRne?: string;
   verificacionCmp: 'PENDIENTE' | 'VERIFICADO' | 'OBSERVADO' | 'NO_APLICA';

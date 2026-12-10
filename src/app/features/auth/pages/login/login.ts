@@ -61,8 +61,4 @@ export class Login {
       }
     });
   }
-
-  fillQuickUser(user: string, pass: string): void {
-    this.loginForm.patchValue({ nombreUsuario: user, password: pass });
-  }
 }

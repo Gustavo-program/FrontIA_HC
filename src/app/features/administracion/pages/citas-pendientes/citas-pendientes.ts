@@ -30,7 +30,7 @@ export class CitasPendientes implements OnInit {
   }
 
   cargarPendientes(): void {
-    this.citaService.getCitasPendientes().subscribe({
+    this.citaService.getCitasPendientes(0, 200).subscribe({
       next: page => this.citas.set(page.content || [])
     });
   }

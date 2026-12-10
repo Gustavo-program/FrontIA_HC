@@ -5,7 +5,7 @@
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Usuario Institucional</mat-label>
-      <input matInput formControlName="nombreUsuario" placeholder="Ej. admin o dr.garcia" autocomplete="username">
+      <input matInput formControlName="nombreUsuario" placeholder="Ingrese su usuario" autocomplete="username">
       <mat-icon matSuffix>account_circle</mat-icon>
       @if (loginForm.get('nombreUsuario')?.hasError('required') && loginForm.get('nombreUsuario')?.touched) {
         <mat-error>El usuario es requerido</mat-error>
@@ -31,25 +31,4 @@
       }
     </button>
   </form>
-
-  <div class="quick-access">
-    <p class="quick-title">Accesos Rápidos Demo (Click para autocompletar):</p>
-    <div class="chips-container">
-      <button type="button" class="demo-chip" (click)="fillQuickUser('admin', 'admin123')">
-        <strong>Admin</strong> (admin / admin123)
-      </button>
-      <button type="button" class="demo-chip" (click)="fillQuickUser('dr.garcia', 'doc123')">
-        <strong>Doctor</strong> (dr.garcia / doc123)
-      </button>
-      <button type="button" class="demo-chip" (click)="fillQuickUser('arch.lopez', 'dig123')">
-        <strong>Digitalizador</strong> (arch.lopez / dig123)
-      </button>
-      <button type="button" class="demo-chip" (click)="fillQuickUser('adm.torres', 'adm123')">
-        <strong>Admisión</strong> (adm.torres / adm123)
-      </button>
-      <button type="button" class="demo-chip" (click)="fillQuickUser('rrhh.flores', 'rrhh123')">
-        <strong>RR. HH.</strong> (rrhh.flores / rrhh123)
-      </button>
-    </div>
-  </div>
 </div>

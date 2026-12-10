@@ -50,6 +50,7 @@ export class DoctoresGestion implements OnInit {
   readonly formularioAbierto = signal<boolean>(false);
   readonly modoEdicion = signal<boolean>(false);
   readonly medicoSeleccionadoId = signal<string | null>(null);
+  readonly ocultarPassword = signal<boolean>(true);
 
   readonly columns = ['nombre', 'cmp', 'rne', 'verificacion', 'especialidad', 'telefono', 'acciones'];
 
@@ -63,6 +64,8 @@ export class DoctoresGestion implements OnInit {
     correoInstitucional: ['', [Validators.required, Validators.email]],
     telefono: [''],
     especialidadId: ['', Validators.required],
+    nombreUsuario: [''],
+    password: ['', [Validators.minLength(6)]],
     observaciones: ['']
   });
 
@@ -82,15 +85,21 @@ export class DoctoresGestion implements OnInit {
   abrirNuevo(): void {
     this.modoEdicion.set(false);
     this.medicoSeleccionadoId.set(null);
+    this.ocultarPassword.set(true);
     this.form.reset({
-      especialidadId: this.especialidades()[0]?.especialidadId || 'esp-01'
+      especialidadId: this.especialidades()[0]?.especialidadId || '',
+      nombreUsuario: '',
+      password: ''
     });
+    this.form.get('nombreUsuario')?.enable();
     this.formularioAbierto.set(true);
   }
 
   abrirEditar(m: Medico): void {
     this.modoEdicion.set(true);
     this.medicoSeleccionadoId.set(m.medicoId);
+    this.ocultarPassword.set(true);
+    const username = m.nombreUsuario || m.personal.nombreUsuario || '';
     this.form.patchValue({
       nombres: m.personal.nombres,
       apellidoPaterno: m.personal.apellidoPaterno,
@@ -100,9 +109,16 @@ export class DoctoresGestion implements OnInit {
       numeroRne: m.numeroRne,
       correoInstitucional: m.personal.correoInstitucional,
       telefono: m.personal.telefono,
-      especialidadId: m.especialidades[0]?.especialidadId || 'esp-01',
+      especialidadId: m.especialidades[0]?.especialidadId || this.especialidades()[0]?.especialidadId || '',
+      nombreUsuario: username,
+      password: '',
       observaciones: m.observaciones
     });
+    if (username) {
+      this.form.get('nombreUsuario')?.disable();
+    } else {
+      this.form.get('nombreUsuario')?.enable();
+    }
     this.formularioAbierto.set(true);
   }
 
@@ -121,8 +137,11 @@ export class DoctoresGestion implements OnInit {
 
     // Resolver objeto de especialidad
     const espSeleccionada = this.especialidades().find(e => e.especialidadId === val.especialidadId);
-    const payload = {
+    const nuevaClave = (val.password || '').trim();
+    const payload: Record<string, unknown> = {
       ...val,
+      password: nuevaClave || undefined,
+      nombreUsuario: (val.nombreUsuario || '').trim() || undefined,
       especialidades: espSeleccionada ? [espSeleccionada] : []
     };
 
@@ -130,7 +149,11 @@ export class DoctoresGestion implements OnInit {
       this.medicoService.actualizarMedico(this.medicoSeleccionadoId()!, payload).subscribe({
         next: () => {
           this.guardando.set(false);
-          this.notification.success('Datos del médico especialista actualizados.');
+          this.notification.success(
+            nuevaClave
+              ? 'Datos y contraseña del médico actualizados con éxito.'
+              : 'Datos del médico especialista actualizados.'
+          );
           this.cerrarFormulario();
           this.cargarMedicos();
         },

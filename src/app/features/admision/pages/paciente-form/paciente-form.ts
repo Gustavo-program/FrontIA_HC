@@ -77,7 +77,14 @@ export class PacienteForm implements OnInit {
 
   ngOnInit(): void {
     this.catalogoService.getTiposDocumento().subscribe({
-      next: tipos => this.tiposDocumento.set(tipos || [])
+      next: tipos => {
+        const lista = tipos || [];
+        this.tiposDocumento.set(lista);
+        const dni = lista.find(t => (t.abreviatura || '').toUpperCase() === 'DNI') || lista[0];
+        if (dni) {
+          this.formDocumento.patchValue({ tipoDocumentoId: dni.tipoDocumentoIdentidadId });
+        }
+      }
     });
   }
 
