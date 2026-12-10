@@ -38,7 +38,7 @@ export class CitasPendientes implements OnInit {
   aprobarPago(c: Cita): void {
     this.citaService.cambiarEstado(c.citaId, 'APROBADA').subscribe({
       next: () => {
-        this.notification.success(`Cita de "${c.paciente?.nombres} ${c.paciente?.apellidoPaterno}" APROBADA tras verificar el pago (RN-03).`);
+        this.notification.success(`Cita de "${c.paciente?.nombres} ${c.paciente?.apellidoPaterno}" APROBADA tras verificar el pago.`);
         this.cargarPendientes();
       }
     });

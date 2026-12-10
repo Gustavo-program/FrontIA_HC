@@ -74,15 +74,124 @@
 
   .med-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
     align-items: center;
     background: #f8fafc;
     padding: 12px;
     border-radius: 8px;
 
+    .med-obs-field {
+      grid-column: 1 / -2;
+    }
+
     @media (max-width: 1024px) {
       grid-template-columns: 1fr 1fr;
+
+      .med-obs-field {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .receta-fecha {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .receta-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+
+  .receta-readonly-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      color: #1e293b;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  .receta-indicaciones-box,
+  .receta-envios-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+
+    .indicaciones-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .indicaciones-texto {
+      margin: 0;
+      font-size: 13px;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+  }
+
+  .envios-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+
+    .envio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #334155;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: #005cb2;
+      }
+
+      .envio-estado {
+        background: #dcfce7;
+        color: #166534;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .envio-fecha {
+        font-size: 12px;
+        color: #64748b;
+      }
     }
   }
 

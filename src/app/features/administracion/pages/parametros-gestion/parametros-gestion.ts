@@ -30,7 +30,15 @@ export class ParametrosGestion implements OnInit {
 
   cargar(): void {
     this.catalogoService.getParametros().subscribe({
-      next: list => this.parametros.set(list || [])
+      next: list => this.parametros.set(
+        (list || []).map(p => ({
+          ...p,
+          descripcion: (p.descripcion || '')
+            .replace(/\s*\((?:Regla\s+)?(?:RNF?|RF)-[A-Z0-9-]+(?:\s*,\s*(?:RNF?|RF)-[A-Z0-9-]+)*\)/gi, '')
+            .replace(/^\s*(?:Regla\s+)?(?:RNF?|RF)-[A-Z0-9-]+\s*:\s*/i, '')
+            .trim()
+        }))
+      )
     });
   }
 

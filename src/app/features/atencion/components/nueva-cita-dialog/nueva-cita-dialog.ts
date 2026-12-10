@@ -111,7 +111,7 @@ export class NuevaCitaDialog implements OnInit {
     this.citaService.crearCita(payload).subscribe({
       next: () => {
         this.guardando.set(false);
-        this.notification.success('Cita registrada en estado PENDIENTE. Pasará a Aprobada cuando Admisión o Administración valide el pago (RN-03).');
+        this.notification.success('Cita registrada en estado PENDIENTE. Pasará a Aprobada cuando Admisión o Administración valide el pago.');
         this.dialogRef.close(true);
       },
       error: () => this.guardando.set(false)

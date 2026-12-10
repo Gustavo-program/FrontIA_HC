@@ -308,7 +308,7 @@ export class CitasGestion implements OnInit {
       this.citaService.crearCita(payload).subscribe({
         next: creada => {
           this.guardando.set(false);
-          this.notification.success(`¡Cita médica programada con éxito para ${pac.nombres} ${pac.apellidoPaterno} en estado APROBADA (RN-04)!`);
+          this.notification.success(`¡Cita médica programada con éxito para ${pac.nombres} ${pac.apellidoPaterno} en estado APROBADA!`);
           this.cancelarEdicion();
           this.cargarCitas();
           this.selectedTab.set(1); // Cambia automáticamente a la pestaña de listado para verla de inmediato

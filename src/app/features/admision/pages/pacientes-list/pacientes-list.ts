@@ -62,7 +62,7 @@ export class PacientesList implements OnInit {
   darDeBaja(paciente: Paciente): void {
     const dialogRef = this.dialog.open(ConfirmDialog, {
       data: {
-        title: 'Baja Lógica de Paciente (RN-11)',
+        title: 'Baja Lógica de Paciente',
         message: `¿Confirma dar de baja al paciente "${paciente.nombres} ${paciente.apellidoPaterno}"? Por normativa clínica, el historial se preservará en estado INACTIVO.`,
         confirmText: 'Dar de Baja',
         color: 'warn',

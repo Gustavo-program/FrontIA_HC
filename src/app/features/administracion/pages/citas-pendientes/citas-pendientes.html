@@ -1,7 +1,7 @@
 <div class="pendientes-page">
   <app-page-header
     title="Bandeja de Citas Pendientes de Pago"
-    subtitle="Citas médicas generadas por Doctores en consulta (RN-03). Confirme el pago para cambiar a estado APROBADA.">
+    subtitle="Citas médicas generadas por Doctores en consulta. Confirme el pago para cambiar a estado APROBADA.">
     <div actions>
       <button mat-stroked-button (click)="cargarPendientes()">
         <mat-icon>refresh</mat-icon> Actualizar
@@ -11,7 +11,7 @@
 
   <div class="alert-rn mb-3">
     <mat-icon>verified</mat-icon>
-    <span><strong>Regla RN-03:</strong> Las citas creadas por un médico nacen en estado <em>PENDIENTE</em>. El personal de <strong>Admisión</strong> o <strong>Administración</strong> debe validar el pago en caja / SIS para cambiarlas a <em>APROBADA</em>; mientras no estén aprobadas, el paciente no podrá ser atendido.</span>
+    <span>Las citas creadas por un médico nacen en estado <em>PENDIENTE</em>. El personal de <strong>Admisión</strong> o <strong>Administración</strong> debe validar el pago en caja / SIS para cambiarlas a <em>APROBADA</em>; mientras no estén aprobadas, el paciente no podrá ser atendido.</span>
   </div>
 
   <mat-card class="table-card">

@@ -106,7 +106,7 @@ export class GestionHorarios implements OnInit {
     );
 
     if (solapado) {
-      this.notification.error('Error (RN-12): Ya existe un turno programado para este médico en la misma fecha. Los turnos no pueden solaparse.');
+      this.notification.error('Ya existe un turno programado para este médico en la misma fecha. Los turnos no pueden solaparse.');
       return;
     }
 

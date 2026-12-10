@@ -1,7 +1,7 @@
 <div class="horarios-page">
   <app-page-header
     title="Gestión de Horarios y Turnos Médicos (RR. HH.)"
-    subtitle="Programación de turnos de 6 horas y generación automática de cupos (RN-01, RN-12)">
+    subtitle="Programación de turnos de 6 horas y generación automática de cupos">
   </app-page-header>
 
   <!-- Formulario de Creación / Edición de Turno de 6 Horas -->
@@ -12,7 +12,7 @@
     <mat-card-content class="mt-2">
       <div class="alert-info-box mb-3">
         <mat-icon>info</mat-icon>
-        <span>Regla RN-01: Al definir la hora de inicio, el sistema calcula automáticamente la hora de fin (+6 horas) y genera 12 cupos de atención de 30 minutos cada uno.</span>
+        <span>Al definir la hora de inicio, el sistema calcula automáticamente la hora de fin (+6 horas) y genera 12 cupos de atención de 30 minutos cada uno.</span>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="guardarTurno()" class="d-flex gap-3 align-center flex-wrap">

@@ -1,7 +1,7 @@
 <div class="auditoria-page">
   <app-page-header
     title="Auditoría y Trazabilidad del Sistema (RF-AUD)"
-    subtitle="Registro inmutable de acciones, transacciones de escritura y correlación de peticiones (RN-13, RNF-11)">
+    subtitle="Registro inmutable de acciones, transacciones de escritura y correlación de peticiones">
     <div actions>
       <button mat-stroked-button (click)="cargarAuditoria()">
         <mat-icon>refresh</mat-icon> Actualizar Registro
@@ -68,7 +68,7 @@
         <button mat-icon-button (click)="eventoSeleccionado = null"><mat-icon>close</mat-icon></button>
       </mat-card-header>
       <mat-card-content class="mt-2">
-        <p><strong>Correlation-ID (RNF-11):</strong> {{ eventoSeleccionado.correlationId || 'insn-auto-track' }}</p>
+        <p><strong>Correlation-ID:</strong> {{ eventoSeleccionado.correlationId || 'insn-auto-track' }}</p>
         <pre class="json-box">{{ eventoSeleccionado.detalles | json }}</pre>
       </mat-card-content>
     </mat-card>

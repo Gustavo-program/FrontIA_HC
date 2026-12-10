@@ -20,6 +20,7 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { Cita } from '../../../../shared/models/cita.model';
 import { Paciente } from '../../../../shared/models/paciente.model';
 import { Atencion } from '../../../../shared/models/atencion.model';
+import { RecetaMedicamento } from '../../../../shared/models/receta.model';
 import { Cie10 } from '../../../../shared/models/catalogo.model';
 import { DocumentoClinico } from '../../../../shared/models/documento.model';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -74,6 +75,18 @@ export class AtencionPaciente implements OnInit {
   readonly documentosPrevios = signal<DocumentoClinico[]>([]);
   readonly guardando = signal(false);
   readonly cie10Opciones = signal<Cie10[]>([]);
+
+  readonly medicamentosReceta = computed<RecetaMedicamento[]>(() => {
+    const meds = this.atencionActual()?.receta?.medicamentos || [];
+    return meds.filter(m =>
+      !!(m.nombre || '').trim()
+      || !!(m.concentracion || '').trim()
+      || !!(m.dosis || '').trim()
+      || !!(m.frecuencia || '').trim()
+      || !!(m.duracion || '').trim()
+      || !!(m.observaciones || '').trim()
+    );
+  });
 
   readonly pdfUrl = computed<string>(() => {
     const docs = this.documentosPrevios();
@@ -214,7 +227,8 @@ export class AtencionPaciente implements OnInit {
           dosis: [m.dosis || '', Validators.required],
           frecuencia: [m.frecuencia || '', Validators.required],
           duracion: [m.duracion || '', Validators.required],
-          cantidad: [m.cantidad ?? 1, [Validators.required, Validators.min(1)]]
+          cantidad: [m.cantidad ?? 1, [Validators.required, Validators.min(1)]],
+          observaciones: [m.observaciones || '']
         }));
       });
     } else if (!this.modoSoloLectura()) {
@@ -287,7 +301,8 @@ export class AtencionPaciente implements OnInit {
       dosis: ['', Validators.required],
       frecuencia: ['', Validators.required],
       duracion: ['', Validators.required],
-      cantidad: [1, [Validators.required, Validators.min(1)]]
+      cantidad: [1, [Validators.required, Validators.min(1)]],
+      observaciones: ['']
     });
     this.medicamentosArray.push(medGroup);
   }
@@ -319,7 +334,7 @@ export class AtencionPaciente implements OnInit {
     if (this.modoSoloLectura()) return;
     if (this.formConsulta.invalid) {
       this.formConsulta.markAllAsTouched();
-      this.notification.error('El motivo de consulta y al menos un diagnóstico CIE-10 son obligatorios (RF-ATE-05).');
+      this.notification.error('El motivo de consulta y al menos un diagnóstico CIE-10 son obligatorios.');
       return;
     }
 
